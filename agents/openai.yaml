@@ -1,0 +1,4 @@
+interface:
+  display_name: "彬彬 · AI 产品演示剪辑"
+  short_description: "支持提示词输入与高亮、参考图飞入、单图三维拆解与合并、动态引线、流程时间轴及功能讲解，自动选模板或手动指定"
+  default_prompt: "用 $binbin-demo-edit 根据口播、素材和讲解目标从五套模板自动选择剪辑，有指定模板就优先采用，只有一张截图也直接制作。"
