@@ -10,13 +10,22 @@
 | 四 · 三维分层 | 拆开界面模块再归位 |
 | 五 · 沉浸式交互 | 选择模型、图片飞入、打字和荧光笔高亮 |
 
-## 安装
+## v5.6 安装与自检
 
-准备 Git、Node.js、npm、FFmpeg、ffprobe 和 Chrome。进入本机 Codex 的 skills 目录，执行以下命令。已有同名目录时请先备份。
+把下面这句话发给 Codex 即可。仅下载仓库不会触发安装。
 
-~~~sh
-git clone https://github.com/Achang-8/binbin-demo-edit.git
-~~~
+> 请从 https://github.com/Achang-8/binbin-demo-edit 安装 binbin-demo-edit Skill，已有版本请先备份。按当前系统运行仓库的环境配置脚本，完成试渲染并告诉我结果。
+
+也可在下载的 Skill 根目录运行对应命令。
+
+| 系统 | 配置并首次试渲染 |
+| --- | --- |
+| Windows x64（PowerShell） | `.\scripts\setup.cmd` |
+| macOS（Apple 芯片或 Intel） | `bash scripts/setup.sh` |
+
+首次配置需要联网。优先复用 Node.js 22+ 和 npm，缺少时从 Node.js 官网下载 24.15.0 并校验 SHA-256。脚本按锁文件安装 Remotion 等依赖，优先使用本机 FFmpeg、ffprobe 和 Chrome，缺少时使用 Remotion 随附的媒体工具或下载无头浏览器。自定义浏览器可设置 BINBIN_CHROME 指向可执行文件。
+
+缓存位于 Windows 的 `%LOCALAPPDATA%\binbin-demo-edit` 或 Mac 的 `~/Library/Caches/binbin-demo-edit`。无需修改系统 PATH。首次成功会显示 PASS，后续复用缓存。命令后可加 `--check` 只检测（缺项返回 2）、`--test` 重新试渲染或 `--repair` 备份并重装项目依赖。Windows 已实测，macOS 已做脚本语法检查，尚未实机验证。
 
 重新启动 Codex 后，在新对话中附上素材并调用 $binbin-demo-edit。可以让助手根据口播和素材选模板，也可以直接说“用模板五演示图片飞入和提示词输入，只高亮运镜词”。
 
@@ -26,7 +35,7 @@ git clone https://github.com/Achang-8/binbin-demo-edit.git
 
 [完整制作流程](SKILL.md) · [模板五参数与示例](references/interaction.md)
 
-从仓库根目录执行 node scripts/prepare.mjs plan.json 生成独立工程，输出目录须为空。进入工程执行 npm ci，按 SKILL.md 渲染画面，再从工程目录调用仓库中的 scripts/mux.mjs 合成原声。首次安装依赖需联网。
+每次剪辑先运行上面的配置命令。按 SKILL.md 使用同一脚本的 prepare、still、render 和 mux 子命令。新工程会链接到共享依赖，请使用空输出目录。
 
 ## 素材和字体
 

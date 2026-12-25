@@ -4,7 +4,7 @@ import {execFileSync as run} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const assets=fileURLToPath(new URL('../assets/',import.meta.url));
 const [file]=process.argv.slice(2), j=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
-const probe=f=>JSON.parse(run('ffprobe',['-v','error','-show_streams','-show_format','-of','json',f]));
+const probe=f=>JSON.parse(run(process.env.BINBIN_FFPROBE||'ffprobe',['-v','error','-show_streams','-show_format','-of','json',f]));
 if(!j.scenes?.length&&j.screenshots?.length===1)j.scenes=[{start:0,src:j.screenshots[0],layers:j.layers,board:j.board,title:j.title,key:j.key,note:j.note,radius:j.radius,callouts:j.callouts,focus:Array.isArray(j.focus)?j.focus:undefined,moves:j.moves,interaction:j.interaction}];
 const fps=j.fps||60,lastScene=j.scenes.at(-1);
 if(!lastScene||!!j.voice!==!!j.srt)throw Error('Supply voice and SRT together, or omit both');
@@ -122,5 +122,3 @@ const scenes=j.scenes.map((s,i)=>{
 fs.writeFileSync(path.join(out,'plan.json'),JSON.stringify({noteFontAvailable:fs.existsSync(noteFont),englishFont,fps,N,subs,scenes,screenshots,bgFrames,style,steps,heading:j.heading},null,2));
 fs.writeFileSync(path.join(out,'voice.txt'),j.voice?path.resolve(j.voice):"");
 console.log({N,fps,subs:subs.length,bgFrames,out});
-
-

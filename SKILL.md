@@ -1,9 +1,17 @@
 ---
 name: binbin-demo-edit
-description: 彬彬的 AI 产品演示视频剪辑。用户说“按之前的模板剪”“彬彬录屏剪辑”“按 V5 剪”“模板一”“模板二”“模板三”“模板四”“模板五”“沉浸式交互操作演示”“提示词打字与荧光笔高亮”“参考图飞入”“单张截图做视频”“三维分层拆解再合并”“动态引线标注”“图标飞出”“动态时间轴讲解”，或只提供录屏与截图、或提供口播 MP4、SRT 和软件录屏（可附多张操作截图）制作功能演示、教程动效、透视运镜、鼠标高亮、点击聚焦、发光框选时使用。与真人口播粗剪、只做字幕、封面任务区分。
+description: 彬彬的 AI 产品演示视频剪辑。支持安装、检测和修复 binbin-demo-edit 剪辑环境。用户说“按之前的模板剪”“彬彬录屏剪辑”“按 V5 剪”“模板一”“模板二”“模板三”“模板四”“模板五”“沉浸式交互操作演示”“提示词打字与荧光笔高亮”“参考图飞入”“单张截图做视频”“三维分层拆解再合并”“动态引线标注”“图标飞出”“动态时间轴讲解”，或只提供录屏与截图、或提供口播 MP4、SRT 和软件录屏（可附多张操作截图）制作功能演示、教程动效、透视运镜、鼠标高亮、点击聚焦、发光框选时使用。与真人口播粗剪、只做字幕、封面任务区分。
 ---
 
-# 彬彬产品演示剪辑 v5.5
+# 彬彬产品演示剪辑 v5.6
+
+## 首次使用与运行环境
+
+安装并配置本 Skill 时，或第一次制作前，由助手执行下列入口。只做分析、讨论或只下载时不触发安装。安装文件本身不会自动执行脚本。以下 RUN 指 Windows PowerShell 中的 & "SKILL/scripts/setup.cmd" 或 macOS 终端中的 bash "SKILL/scripts/setup.sh"，SKILL 换为本技能绝对路径。保持入口路径为绝对路径以便切换目录。
+
+1. 只检测时运行 RUN --check（缺项返回 2）。配置或制作时直接运行 RUN，检测并按需安装，首次自动渲染短片并验证。已有缓存会复用。明确要求复测时 RUN --test。损坏时先排查网络、权限和磁盘，再运行 RUN --repair 重建依赖。失败如实说明，禁止关闭安全检查。脚本仅为当前用户配置，不更改系统 PATH。Windows 使用 x64 Node，Mac 区分 Intel 与 Apple Silicon。
+2. 环境入口优先使用本机 Node 22+ 和 npm，缺失时下载并校验固定版本。优先系统 FFmpeg、FFprobe 和 Chrome，否则使用 Remotion 自带媒体工具及按需下载的浏览器。可用 BINBIN_CHROME 指定浏览器可执行文件。依赖锁来自 assets，缓存位于 Windows 的 LOCALAPPDATA/binbin-demo-edit 或 Mac 的 ~/Library/Caches/binbin-demo-edit。
+3. 后续统一通过 RUN ffprobe、RUN ffmpeg 调用媒体工具。精简版缺少复杂滤镜时逐个时间点用 -ss 秒 -i 文件 -frames:v 1 输出.jpg 取帧。RUN node 可执行附加 Node 脚本。使用共享依赖的工程不要在工程目录执行 npm ci 或修改链接内依赖。迁移工程时排除 node_modules，在目标机重新安装依赖。
 
 ## 中文说明小字
 五套模板逐镜判断，默认省略说明小字。仅当能补充标题和画面未讲清的操作条件、结果、职责或区别时添加，用户明确指定优先。不要为填空或统一版式重复标题、口播或界面文字。例如“灵感记录员”无需再写“收集灵感”。同一视频可有的镜头显示、有的省略。无内容时省略 note 或第九项分层标签，收紧布局，不显示空行、空底板，不照抄示例。
@@ -111,15 +119,11 @@ SKILL 指本文件所在目录。按项目新建 plan.json，所有源路径写�
 ```
 
 - start 为全片秒数，从 0 严格递增。trim 为源起点秒数，rate 为播放倍率。其余时间是场景内秒数。moves 每项为起点、持续时间、目标属性。x/y 是镜头中心，px/py 是指针，均为原素材归一化坐标。boxes 每项为开始、结束、左、上、宽、高。按真实操作填写，避免时间超界。bg 可指定背景路径。
-- 运行 node "SKILL/scripts/prepare.mjs" "计划路径"。要求 Node、npm、ffprobe、ffmpeg，有口播时使用 UTF-8 SRT。若时长不匹配，按真实操作重排，必要时以最后有效帧短暂定格，禁止截掉口播。保留原始素材。失败后更换空输出目录。
-- 在 out 内运行 npm ci --prefer-offline --no-audit --no-fund。检查生成的 plan.json。模板只是起点，按项目编辑 index.jsx。多状态截图、拖选、按住释放或提交反馈要读 references/V5.jsx 中 patch、gsap 和投影实现，把需要的状态图复制到 public 并适配坐标与文案，不能直接复用旧案例内容或只用第一张图。每场景默认一个主画面，模板二另支持连续时间轴与长按。改完以工程源码为准。
-- 在 out 中用 node node_modules/@remotion/cli/remotion-cli.js still index.jsx Demo check.jpg --frame=帧号 抽查，再运行 node node_modules/@remotion/cli/remotion-cli.js render index.jsx Demo picture.mp4 --crf=15 --jpeg-quality=96 --concurrency=4。两者均可附加 --browser-executable="C:/Program Files/Google/Chrome/Application/chrome.exe"。本机浏览器可用时优先使用。
-- 在 out 中运行 node "SKILL/scripts/mux.mjs" "成片完整路径.mp4" 封装成片，无口播时自动导出静音视频，有口播时合并原声，若原编码不兼容再单独转 AAC。中间文件 picture.mp4 不能作为成片。
+- 运行 RUN prepare "计划路径" 自动关联缓存，有口播时使用 UTF-8 SRT。若时长不匹配，按真实操作重排，必要时以最后有效帧短暂定格，禁止截掉口播。保留原始素材。失败后更换空输出目录。
+- 进入 out 目录。检查生成的 plan.json。模板只是起点，按项目编辑 index.jsx。多状态截图、拖选、按住释放或提交反馈要读 references/V5.jsx 中 patch、gsap 和投影实现，把需要的状态图复制到 public 并适配坐标与文案，不能直接复用旧案例内容或只用第一张图。每场景默认一个主画面，模板二另支持连续时间轴与长按。改完以工程源码为准。
+- 在 out 内用 RUN still check.jpg --frame=帧号 抽查，再运行 RUN render picture.mp4 --crf=15 --jpeg-quality=96 --concurrency=4。
+- 在 out 中运行 RUN mux "成片完整路径.mp4" 封装成片，无口播时自动导出静音视频，有口播时合并原声，若原编码不兼容再单独转 AAC。中间文件 picture.mp4 不能作为成片。
 
 ## 验收交付
 
 逐帧检查关键接点前后、录屏与截图匹配、鼠标和按钮落点、底部无字幕或总结句、无字幕轨、转场和结尾。检查首尾是否黑帧、有没有遮挡、音画时长与帧数。ffmpeg 完整解码并核对原声音轨。修正后再交付。保留所有旧版和源文件，提供成片、工程和代表性预览的绝对路径。明确模拟动作、未核实部分和必要替代，区分抽帧核查与完整实时观看。用户要求对比时提供旧版链接或同步对比片。
-
-
-
-
